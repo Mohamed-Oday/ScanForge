@@ -1,0 +1,342 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --scanner-bg: #0A0E17;
+    --scanner-surface: #111827;
+    --scanner-card: #1A2036;
+    --scanner-border: #252D44;
+    --scanner-accent: #00E5FF;
+    --scanner-accent-dim: #00B8D4;
+    --scanner-text: #E8ECF4;
+    --scanner-text-dim: #8892A8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Sora', sans-serif;
+    background-color: var(--scanner-bg);
+    color: var(--scanner-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Noise texture overlay */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+}
+
+#root {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--scanner-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scanner-border);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scanner-accent-dim);
+}
+
+/* Slider styling */
+input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--scanner-border);
+    outline: none;
+    transition: background 0.2s;
+}
+
+input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--scanner-accent);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+    transition: box-shadow 0.2s, transform 0.15s;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.6);
+    transform: scale(1.15);
+}
+
+input[type='range']::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--scanner-accent);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+}
+
+/* Drop zone hover animation */
+.drop-zone-active {
+    border-color: var(--scanner-accent) !important;
+    background: rgba(0, 229, 255, 0.05) !important;
+}
+
+/* Glass card style */
+.glass-card {
+    background: rgba(26, 32, 54, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--scanner-border);
+    border-radius: 16px;
+}
+
+/* Glow button */
+.btn-glow {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-glow::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.4), transparent, rgba(0, 229, 255, 0.2));
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.btn-glow:hover::before {
+    opacity: 1;
+}
+
+.btn-glow:hover {
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+/* Toggle switch */
+.toggle-switch {
+    position: relative;
+    width: 48px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--scanner-border);
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.toggle-switch.active {
+    background: var(--scanner-accent);
+}
+
+.toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.toggle-switch.active::after {
+    transform: translateX(22px);
+}
+
+/* Stagger animation helpers */
+.stagger-1 {
+    animation-delay: 0.1s;
+}
+
+.stagger-2 {
+    animation-delay: 0.2s;
+}
+
+.stagger-3 {
+    animation-delay: 0.3s;
+}
+
+.stagger-4 {
+    animation-delay: 0.4s;
+}
+
+/* Cropper overlay styling */
+.reactEasyCrop_Container {
+    background: var(--scanner-bg) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Progress HUD Overlay                                               */
+/* ------------------------------------------------------------------ */
+
+.progress-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 14, 23, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: fadeIn 0.2s ease-out;
+}
+
+.progress-hud-panel {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 1.5rem;
+}
+
+/* Progress bar */
+.progress-bar-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--scanner-border);
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--scanner-accent-dim), var(--scanner-accent));
+    transition: width 0.3s ease-out;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+}
+
+/* Stage indicator pills */
+.stage-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.stage-pill-active {
+    background: rgba(0, 229, 255, 0.15);
+    border: 1px solid var(--scanner-accent);
+    color: var(--scanner-accent);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
+}
+
+.stage-pill-done {
+    background: rgba(0, 230, 118, 0.1);
+    border: 1px solid rgba(0, 230, 118, 0.3);
+    color: #00E676;
+}
+
+.stage-pill-pending {
+    background: transparent;
+    border: 1px solid var(--scanner-border);
+    color: var(--scanner-text-dim);
+}
+
+/* Spin animation for loader icon */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  react-image-crop theme overrides                                   */
+/* ------------------------------------------------------------------ */
+
+.crop-container {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Crop selection border — cyan accent */
+.ReactCrop__crop-selection {
+    border: 2px solid var(--scanner-accent) !important;
+    box-shadow:
+        0 0 0 9999px rgba(10, 14, 23, 0.75),
+        0 0 16px rgba(0, 229, 255, 0.3) !important;
+}
+
+/* Drag handles — visible cyan squares on corners and edges */
+.ReactCrop__drag-handle::after {
+    background-color: var(--scanner-accent) !important;
+    border: 2px solid var(--scanner-bg) !important;
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: 2px !important;
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.5) !important;
+}
+
+/* Make corner handles slightly larger for easier touch targets */
+.ReactCrop__drag-handle.ord-nw::after,
+.ReactCrop__drag-handle.ord-ne::after,
+.ReactCrop__drag-handle.ord-sw::after,
+.ReactCrop__drag-handle.ord-se::after {
+    width: 14px !important;
+    height: 14px !important;
+}
+
+/* Grid lines inside the crop area */
+.ReactCrop__rule-of-thirds-hz::before,
+.ReactCrop__rule-of-thirds-hz::after,
+.ReactCrop__rule-of-thirds-vt::before,
+.ReactCrop__rule-of-thirds-vt::after {
+    background-color: rgba(0, 229, 255, 0.15) !important;
+}
+
+/* Hide scrollbar but keep scrolling */
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
